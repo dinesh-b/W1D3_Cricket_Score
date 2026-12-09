@@ -10,4 +10,23 @@ with sync_playwright() as p:
     page.goto("https://www.cricbuzz.com", wait_until="domcontentloaded")
 
     page.screenshot(path="score.png")
+
+    print(page.title())
+    print("Extracting match details for:", MATCH_DETAILS)
+    match_selector = f"a[href*='{MATCH_DETAILS}']"
+    link_element = page.wait_for_selector(match_selector, state="visible")
+    
+
+    href = link_element.get_attribute("href")
+    full_url = f"https://www.cricbuzz.com{href}"
+
+    # 2. Navigate to the match page and wait for its heading/content to render
+    page.goto(full_url, wait_until="domcontentloaded")
+    page.wait_for_selector("h1", state="visible", timeout=15000)
+
+    body_text = page.inner_text("body")
+    DEBUG_FILE.write_text(body_text, encoding="utf-8")
+    print(f"Saved match text to: {DEBUG_FILE}")    
+
+
     browser.close()
