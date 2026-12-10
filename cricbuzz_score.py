@@ -1,32 +1,24 @@
 from playwright.sync_api import sync_playwright
 from pathlib import Path
 
-MATCH_DETAILS = "aus-vs-nz-1st-test-new-zealand-tour-of-australia-2026-27"
-DEBUG_FILE = Path(r"D:\Dinesh\Learn\Projects\GENAI PROGRAM\cricket-score\debug_aus_nz.txt")
+score_selector = ".bg-white.px-4.pb-2"
+#score_selector = "body > div.bg-cbLightGrayish.dark\:bg-cbBkgDark.wb\:max-w-5xl.wb\:mx-auto.wb\:mt-2.wb\:mb-40.page-wrapper > main > div.wb\:h-\[304px\].my-2 > div.carousal-list.w-full.relative.overflow-scroll.cbNoScrollbar.wb\:overflow-hidden > div > div:nth-child(1) > div > div > div > a > div.bg-white.px-4.pb-2 > div > div:nth-child(1) > span"
+
+#score_selector = "a.flex.flex-col.gap-1.my-2"
+
+
+
 
 with sync_playwright() as p:
     browser = p.chromium.launch(headless=False)
     page = browser.new_page(viewport={"width": 1366, "height": 768})
-    page.goto("https://www.cricbuzz.com", wait_until="domcontentloaded")
+    page.goto("https://www.cricbuzz.com", wait_until="domcontentloaded")    
+    page.wait_for_selector(score_selector, timeout=15000)
+    number_of_elements = page.locator(score_selector).count()
+    print(f"Number of elements found: {number_of_elements}")
+    score = page.locator(score_selector).nth(1).inner_text()
+    print(score)
 
-    page.screenshot(path="score.png")
-
-    print(page.title())
-    print("Extracting match details for:", MATCH_DETAILS)
-    match_selector = f"a[href*='{MATCH_DETAILS}']"
-    link_element = page.wait_for_selector(match_selector, state="visible")
-    
-
-    href = link_element.get_attribute("href")
-    full_url = f"https://www.cricbuzz.com{href}"
-
-    # 2. Navigate to the match page and wait for its heading/content to render
-    page.goto(full_url, wait_until="domcontentloaded")
-    page.wait_for_selector("h1", state="visible", timeout=15000)
-
-    body_text = page.inner_text("body")
-    DEBUG_FILE.write_text(body_text, encoding="utf-8")
-    print(f"Saved match text to: {DEBUG_FILE}")    
-
+    page.screenshot(path="score.png")   
 
     browser.close()
